@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renato Bertolino — Especialista em IA & TI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Reset & Tokens ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #f4f3ef;
+      --bg-card:  #ffffff;
+      --ink:      #0d0d0e;
+      --ink-2:    #3a3a40;
+      --ink-3:    #7a7a85;
+      --accent:   #0a6cff;
+      --accent-2: #e8f0ff;
+      --border:   #e2e1dc;
+      --shadow:   0 2px 20px rgba(10,10,14,.07);
+      --radius:   14px;
+      --nav-h:    68px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Utility ────────────────────────────────────────────── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
+    }
+
+    /* ─── Nav ─────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      display: flex; align-items: center;
+      transition: background .3s, box-shadow .3s;
+    }
+    nav.scrolled {
+      background: rgba(244,243,239,.88);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    nav .container {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.1rem; letter-spacing: -.02em;
+      color: var(--ink); text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: .9rem; font-weight: 500; color: var(--ink-2);
+      text-decoration: none; letter-spacing: .01em;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      background: var(--ink); color: #fff !important;
+      padding: 8px 18px; border-radius: 8px;
+      transition: background .2s, transform .15s !important;
+    }
+    .nav-cta:hover { background: var(--accent) !important; transform: translateY(-1px); }
+
+    /* hamburger */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--ink); border-radius: 2px; transition: .3s; }
+    .nav-drawer { display: none; }
+
+    @media (max-width: 700px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .nav-drawer {
+        display: block; position: fixed; inset: 0; background: var(--bg);
+        z-index: 99; padding: calc(var(--nav-h) + 24px) 24px 24px;
+        opacity: 0; pointer-events: none; transition: opacity .25s;
+      }
+      .nav-drawer.open { opacity: 1; pointer-events: all; }
+      .nav-drawer ul { list-style: none; display: flex; flex-direction: column; gap: 24px; }
+      .nav-drawer a {
+        font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700;
+        color: var(--ink); text-decoration: none;
+        transition: color .2s;
+      }
+      .nav-drawer a:hover { color: var(--accent); }
+    }
+
+    /* ─── Hero ────────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh; display: flex; align-items: center;
+      padding-top: var(--nav-h);
+      position: relative; overflow: hidden;
+    }
+    /* subtle grid background */
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: .45;
+    }
+    /* accent blob */
+    #hero::after {
+      content: '';
+      position: absolute; top: 10%; right: -10%;
+      width: 540px; height: 540px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(10,108,255,.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: 1fr auto; gap: 60px; align-items: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent-2); color: var(--accent);
+      font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+      padding: 5px 13px; border-radius: 100px; margin-bottom: 20px;
+    }
+    .hero-eyebrow::before {
+      content: ''; display: block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(.7); }
+    }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-weight: 800; line-height: 1.08; letter-spacing: -.03em;
+      color: var(--ink); margin-bottom: 22px;
+    }
+    h1 em { font-style: normal; color: var(--accent); }
+    .hero-sub {
+      font-size: 1.1rem; color: var(--ink-2); max-width: 540px;
+      font-weight: 300; line-height: 1.7; margin-bottom: 36px;
+    }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: .92rem; font-weight: 500;
+      padding: 12px 24px; border-radius: 10px; text-decoration: none;
+      border: none; cursor: pointer; transition: transform .18s, box-shadow .18s, background .18s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 4px 20px rgba(10,108,255,.25);
+    }
+    .btn-primary:hover { box-shadow: 0 8px 28px rgba(10,108,255,.35); }
+    .btn-secondary {
+      background: var(--bg-card); color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* hero visual — abstract mark */
+    .hero-visual {
+      width: 260px; height: 260px; position: relative; flex-shrink: 0;
+    }
+    .hero-visual svg { width: 100%; height: 100%; }
+
+    @media (max-width: 840px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+    }
+
+    /* ─── Section shared ─────────────────────────────────────── */
+    section { padding: 100px 0; }
+    .section-label {
+      font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 12px;
+    }
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 800; letter-spacing: -.025em;
+      line-height: 1.15; margin-bottom: 16px;
+    }
+    .section-desc {
+      font-size: 1.05rem; color: var(--ink-2); max-width: 600px; font-weight: 300;
+    }
+
+    /* fade-in animation */
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-d1 { transition-delay: .1s; }
+    .reveal-d2 { transition-delay: .2s; }
+    .reveal-d3 { transition-delay: .3s; }
+    .reveal-d4 { transition-delay: .4s; }
+
+    /* ─── Sobre ───────────────────────────────────────────────── */
+    #sobre { background: var(--bg-card); }
+    .sobre-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: start;
+      margin-top: 52px;
+    }
+    .sobre-text p {
+      color: var(--ink-2); font-size: 1rem; line-height: 1.8; margin-bottom: 18px;
+    }
+    .sobre-text p strong { color: var(--ink); font-weight: 500; }
+    .skills-grid {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px;
+    }
+    .skill-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 100px; padding: 5px 14px;
+      font-size: .8rem; font-weight: 500; color: var(--ink-2);
+      transition: background .2s, border-color .2s, color .2s;
+    }
+    .skill-badge:hover { background: var(--accent-2); border-color: var(--accent); color: var(--accent); }
+    .skill-badge .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    .sobre-stats { display: flex; flex-direction: column; gap: 20px; }
+    .stat-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px 28px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .stat-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+    .stat-num {
+      font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800;
+      color: var(--ink); letter-spacing: -.04em; line-height: 1;
+    }
+    .stat-num span { color: var(--accent); }
+    .stat-label { font-size: .85rem; color: var(--ink-3); margin-top: 4px; }
+
+    @media (max-width: 700px) {
+      .sobre-grid { grid-template-columns: 1fr; gap: 40px; }
+    }
+
+    /* ─── Projetos (Redes / Canais) ──────────────────────────── */
+    #projetos { background: var(--bg); }
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px; margin-top: 52px;
+    }
+    .project-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      display: flex; flex-direction: column; gap: 14px;
+      transition: transform .22s, box-shadow .22s, border-color .22s;
+      cursor: default;
+    }
+    .project-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 40px rgba(10,10,14,.10);
+      border-color: var(--accent);
+    }
+    .card-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+    .card-arrow {
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      text-decoration: none; transition: background .2s, border-color .2s;
+    }
+    .card-arrow:hover { background: var(--accent); border-color: var(--accent); }
+    .card-arrow:hover svg path { stroke: #fff; }
+    .project-card h3 {
+      font-family: 'Syne', sans-serif; font-size: 1.15rem;
+      font-weight: 700; letter-spacing: -.02em;
+    }
+    .project-card p { font-size: .9rem; color: var(--ink-2); line-height: 1.6; flex: 1; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+    .tag {
+      font-size: .73rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 100px;
+    }
+
+    /* ─── Experiência ─────────────────────────────────────────── */
+    #experiencia { background: var(--bg-card); }
+    .timeline { display: flex; flex-direction: column; gap: 0; margin-top: 52px; }
+    .timeline-item {
+      display: grid; grid-template-columns: 200px 1fr;
+      gap: 32px; position: relative; padding-bottom: 44px;
+    }
+    .timeline-item:last-child { padding-bottom: 0; }
+    /* vertical line */
+    .timeline-item::before {
+      content: ''; position: absolute; left: 199px; top: 10px; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+    .timeline-item:last-child::before { display: none; }
+    /* dot */
+    .timeline-item::after {
+      content: ''; position: absolute; left: 192px; top: 10px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--bg-card); border: 2px solid var(--accent);
+    }
+    .timeline-period {
+      text-align: right; padding-top: 2px;
+      font-size: .8rem; font-weight: 500; color: var(--ink-3); line-height: 1.5;
+    }
+    .timeline-body {
+      padding-top: 0; padding-left: 24px;
+    }
+    .timeline-role {
+      font-family: 'Syne', sans-serif; font-size: 1.1rem;
+      font-weight: 700; letter-spacing: -.02em; color: var(--ink);
+    }
+    .timeline-company {
+      font-size: .88rem; color: var(--accent); font-weight: 500;
+      margin-top: 2px; margin-bottom: 10px;
+    }
+    .timeline-desc {
+      font-size: .9rem; color: var(--ink-2); line-height: 1.75;
+    }
+    .timeline-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+
+    @media (max-width: 640px) {
+      .timeline-item { grid-template-columns: 1fr; gap: 4px; }
+      .timeline-item::before, .timeline-item::after { display: none; }
+      .timeline-period { text-align: left; }
+      .timeline-body { padding-left: 0; padding-top: 4px; }
+    }
+
+    /* ─── Contato / Footer ───────────────────────────────────── */
+    #contato {
+      background: var(--ink); color: #f0f0f4;
+      padding: 100px 0 60px;
+    }
+    #contato .section-label { color: rgba(10,108,255,.8); }
+    #contato h2 { color: #fff; }
+    #contato .section-desc { color: rgba(240,240,244,.55); }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      align-items: start; margin-top: 52px;
+    }
+    .contact-links { display: flex; flex-direction: column; gap: 14px; }
+    .contact-link {
+      display: flex; align-items: center; gap: 14px;
+      text-decoration: none; padding: 16px 20px;
+      border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius);
+      transition: border-color .2s, background .2s, transform .18s;
+    }
+    .contact-link:hover {
+      border-color: var(--accent); background: rgba(10,108,255,.1);
+      transform: translateX(4px);
+    }
+    .contact-link-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255,255,255,.07);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .contact-link-text { display: flex; flex-direction: column; }
+    .contact-link-label { font-size: .75rem; color: rgba(240,240,244,.4); letter-spacing: .05em; text-transform: uppercase; font-weight: 500; }
+    .contact-link-value { font-size: .95rem; color: #e8e8f0; font-weight: 400; }
+
+    .contact-message {
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .contact-message blockquote {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 700; line-height: 1.3; letter-spacing: -.02em;
+      color: #fff; border: none; margin: 0 0 24px;
+    }
+    .contact-message blockquote em {
+      font-style: normal; color: var(--accent);
+    }
+    .contact-message p {
+      font-size: .9rem; color: rgba(240,240,244,.45); line-height: 1.7;
+    }
+
+    .footer-bar {
+      margin-top: 70px; padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,.07);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-bar p { font-size: .8rem; color: rgba(240,240,244,.25); }
+    .social-row { display: flex; gap: 12px; }
+    .social-btn {
+      width: 36px; height: 36px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; transition: border-color .2s, background .2s;
+    }
+    .social-btn:hover { border-color: var(--accent); background: rgba(10,108,255,.15); }
+
+    @media (max-width: 680px) {
+      .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+    }
+
+    /* ─── Divisor decorativo ─────────────────────────────────── */
+    .divider {
+      height: 1px; background: var(--border); margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── NAV ──────────────────────────────────────────────── -->
+  <nav id="navbar" aria-label="Navegação principal">
+    <div class="container">
+      <a href="#hero" class="nav-logo">RB<span>.</span></a>
+      <ul class="nav-links">
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#projetos">Projetos</a></li>
+        <li><a href="#experiencia">Experiência</a></li>
+        <li><a href="#contato" class="nav-cta">Contato</a></li>
+      </ul>
+      <button class="hamburger" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile drawer -->
+  <div class="nav-drawer" id="drawer" role="dialog" aria-modal="true">
+    <ul>
+      <li><a href="#sobre" class="drawer-link">Sobre</a></li>
+      <li><a href="#projetos" class="drawer-link">Projetos</a></li>
+      <li><a href="#experiencia" class="drawer-link">Experiência</a></li>
+      <li><a href="#contato" class="drawer-link">Contato</a></li>
+    </ul>
+  </div>
+
+  <main>
+    <!-- ─── HERO ─────────────────────────────────────────────── -->
+    <section id="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-inner">
+          <div>
+            <div class="hero-eyebrow reveal">Disponível para novos projetos</div>
+            <h1 id="hero-title" class="reveal reveal-d1">
+              Renato<br><em>Bertolino</em>
+            </h1>
+            <p class="hero-sub reveal reveal-d2">
+              Especialista em Inteligência Artificial, TI &amp; Marketing Digital com background militar — unindo visão estratégica, infraestrutura sólida e criação de conteúdo em resultados reais.
+            </p>
+            <div class="hero-actions reveal reveal-d3">
+              <a href="#projetos" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                Ver Projetos
+              </a>
+              <a href="https://www.linkedin.com/in/bertolinorenato/" target="_blank" rel="noopener" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                LinkedIn
+              </a>
+            </div>
+          </div>
+
+          <!-- Abstract visual mark -->
+          <div class="hero-visual reveal reveal-d4" aria-hidden="true">
+            <svg viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- outer ring -->
+              <circle cx="130" cy="130" r="120" stroke="#e2e1dc" stroke-width="1"/>
+              <!-- accent arcs -->
+              <path d="M130 10 A120 120 0 0 1 250 130" stroke="#0a6cff" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M250 130 A120 120 0 0 1 130 250" stroke="#0a6cff" stroke-width=".8" stroke-linecap="round" opacity=".3"/>
+              <!-- inner ring -->
+              <circle cx="130" cy="130" r="80" stroke="#e2e1dc" stroke-width="1"/>
+              <!-- mid accent arc -->
+              <path d="M 130 50 A80 80 0 0 1 210 130" stroke="#0a6cff" stroke-width="1.5" opacity=".5" stroke-linecap="round"/>
+              <!-- innermost ring -->
+              <circle cx="130" cy="130" r="40" stroke="#e2e1dc" stroke-width="1"/>
+              <!-- center dot -->
+              <circle cx="130" cy="130" r="7" fill="#0a6cff"/>
+              <circle cx="130" cy="130" r="3.5" fill="#fff"/>
+              <!-- spokes -->
+              <line x1="130" y1="90" x2="130" y2="10" stroke="#e2e1dc" stroke-width=".8"/>
+              <line x1="130" y1="170" x2="130" y2="250" stroke="#e2e1dc" stroke-width=".8"/>
+              <line x1="90" y1="130" x2="10" y2="130" stroke="#e2e1dc" stroke-width=".8"/>
+              <line x1="170" y1="130" x2="250" y2="130" stroke="#e2e1dc" stroke-width=".8"/>
+              <!-- diagonal spokes -->
+              <line x1="101.7" y1="101.7" x2="45.1" y2="45.1" stroke="#e2e1dc" stroke-width=".8"/>
+              <line x1="158.3" y1="158.3" x2="214.9" y2="214.9" stroke="#e2e1dc" stroke-width=".8"/>
+              <line x1="158.3" y1="101.7" x2="214.9" y2="45.1" stroke="#0a6cff" stroke-width=".8" opacity=".4"/>
+              <line x1="101.7" y1="158.3" x2="45.1" y2="214.9" stroke="#e2e1dc" stroke-width=".8"/>
+              <!-- orbiting dots -->
+              <circle cx="250" cy="130" r="5" fill="#0a6cff"/>
+              <circle cx="130" cy="10" r="3.5" fill="#0a6cff" opacity=".5"/>
+              <circle cx="195.7" cy="64.3" r="3" fill="#0a6cff" opacity=".7"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── SOBRE ─────────────────────────────────────────────── -->
+    <section id="sobre" aria-labelledby="sobre-title">
+      <div class="container">
+        <p class="section-label reveal">Quem sou</p>
+        <h2 id="sobre-title" class="reveal reveal-d1">Perfil multidisciplinar<br>orientado a resultados</h2>
+
+        <div class="sobre-grid">
+          <div class="sobre-text reveal reveal-d1">
+            <p>
+              Sou <strong>Renato Bertolino</strong>, profissional com sólida trajetória que une disciplina militar, expertise técnica em TI e visão de negócio digital. Ex-Sargento do Exército Brasileiro, trago uma perspectiva estratégica única: execução com precisão, liderança sob pressão e foco absoluto em resultados.
+            </p>
+            <p>
+              Atuo como <strong>Especialista em Inteligência Artificial</strong>, aplicando IA generativa, automação e análise de dados para otimizar processos. Paralelamente, tenho expertise em <strong>edição de vídeos e motion graphics</strong>, gestão de tráfego pago e marketing digital de performance.
+            </p>
+            <p>
+              Como <strong>Analista de Suporte &amp; Infraestrutura de TI</strong>, gerencio ambientes críticos com foco em disponibilidade, segurança e escalabilidade. Minha abordagem combina raciocínio analítico com criatividade, entregando soluções completas em ecossistemas complexos.
+            </p>
+
+            <div class="skills-grid">
+              <span class="skill-badge"><span class="dot" style="background:#0a6cff"></span>Inteligência Artificial</span>
+              <span class="skill-badge"><span class="dot" style="background:#22c55e"></span>Edição de Vídeo</span>
+              <span class="skill-badge"><span class="dot" style="background:#f59e0b"></span>Motion Graphics</span>
+              <span class="skill-badge"><span class="dot" style="background:#ef4444"></span>Tráfego Pago</span>
+              <span class="skill-badge"><span class="dot" style="background:#8b5cf6"></span>Marketing Digital</span>
+              <span class="skill-badge"><span class="dot" style="background:#0a6cff"></span>Suporte de TI</span>
+              <span class="skill-badge"><span class="dot" style="background:#22c55e"></span>Infraestrutura</span>
+              <span class="skill-badge"><span class="dot" style="background:#f59e0b"></span>Liderança</span>
+              <span class="skill-badge"><span class="dot" style="background:#ef4444"></span>Meta Ads</span>
+              <span class="skill-badge"><span class="dot" style="background:#8b5cf6"></span>Google Ads</span>
+              <span class="skill-badge"><span class="dot" style="background:#0a6cff"></span>Redes &amp; Cabeamento</span>
+              <span class="skill-badge"><span class="dot" style="background:#22c55e"></span>After Effects</span>
+              <span class="skill-badge"><span class="dot" style="background:#f59e0b"></span>Premiere Pro</span>
+              <span class="skill-badge"><span class="dot" style="background:#ef4444"></span>Windows Server</span>
+              <span class="skill-badge"><span class="dot" style="background:#8b5cf6"></span>Análise de Dados</span>
+            </div>
+          </div>
+
+          <div class="sobre-stats reveal reveal-d2">
+            <div class="stat-card">
+              <div class="stat-num">10<span>+</span></div>
+              <div class="stat-label">Anos de experiência em TI &amp; tecnologia</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">3<span>+</span></div>
+              <div class="stat-label">Canais ativos de criação de conteúdo digital</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">360<span>°</span></div>
+              <div class="stat-label">Visão: IA + TI + Marketing + Conteúdo</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">Ex-<span>SGT</span></div>
+              <div class="stat-label">Exército Brasileiro — liderança &amp; gestão estratégica</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ─── PROJETOS / CANAIS ──────────────────────────────────── -->
+    <section id="projetos" aria-labelledby="projetos-title">
+      <div class="container">
+        <p class="section-label reveal">Canais &amp; Presença Digital</p>
+        <h2 id="projetos-title" class="reveal reveal-d1">Projetos em destaque</h2>
+        <p class="section-desc reveal reveal-d2">Conteúdo esportivo de alta performance produzido com edição profissional, motion design e estratégia digital integrada.</p>
+
+        <div class="projects-grid">
+
+          <!-- YouTube -->
+          <article class="project-card reveal reveal-d1">
+            <div class="card-top">
+              <div class="card-icon" style="background:#fff0f0;">
+                <!-- YouTube icon -->
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                  <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="#FF0000"/>
+                  <polygon points="9.75,15.02 15.5,12 9.75,8.98 9.75,15.02" fill="#fff"/>
+                </svg>
+              </div>
+              <a href="https://www.youtube.com/@RBRSports" target="_blank" rel="noopener" class="card-arrow" aria-label="Visitar canal YouTube">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H7M17 7v10" stroke="#3a3a40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <h3>RBR Sports — YouTube</h3>
+            <p>Canal de conteúdo esportivo com edições dinâmicas, highlights e cobertura de eventos. Produção audiovisual completa com motion graphics e trilha sonora sincronizada para máximo engajamento.</p>
+            <div class="card-tags">
+              <span class="tag" style="background:#fff0f0;color:#cc0000;">YouTube</span>
+              <span class="tag" style="background:#f0f4ff;color:#0a6cff;">Edição de Vídeo</span>
+              <span class="tag" style="background:#f0fff4;color:#166534;">Motion</span>
+            </div>
+          </article>
+
+          <!-- TikTok -->
+          <article class="project-card reveal reveal-d2">
+            <div class="card-top">
+              <div class="card-icon" style="background:#f0fafb;">
+                <!-- TikTok icon -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.23a8.16 8.16 0 0 0 4.78 1.52V7.31a4.85 4.85 0 0 1-1.01-.62z" fill="#010101"/>
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.23a8.16 8.16 0 0 0 4.78 1.52V7.31a4.85 4.85 0 0 1-1.01-.62z" fill="url(#tk)" opacity=".5"/>
+                  <defs>
+                    <linearGradient id="tk" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#69C9D0"/>
+                      <stop offset="1" stop-color="#EE1D52"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <a href="https://www.tiktok.com/@sportsrbr" target="_blank" rel="noopener" class="card-arrow" aria-label="Visitar TikTok">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H7M17 7v10" stroke="#3a3a40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <h3>RBR Sports — TikTok</h3>
+            <p>Conteúdo esportivo em formato short-form otimizado para o algoritmo do TikTok. Vídeos rápidos, tendências e desafios com edição vertical nativa e estratégia de crescimento orgânico.</p>
+            <div class="card-tags">
+              <span class="tag" style="background:#f0fafb;color:#010101;">TikTok</span>
+              <span class="tag" style="background:#f0f4ff;color:#0a6cff;">Short-form</span>
+              <span class="tag" style="background:#fff7ed;color:#9a3412;">Tráfego Orgânico</span>
+            </div>
+          </article>
+
+          <!-- Instagram -->
+          <article class="project-card reveal reveal-d3">
+            <div class="card-top">
+              <div class="card-icon" style="background:#fdf2f8;">
+                <!-- Instagram icon -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <defs>
+                    <linearGradient id="ig" x1="0" y1="24" x2="24" y2="0" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#F9CE34"/>
+                      <stop offset=".35" stop-color="#EE2A7B"/>
+                      <stop offset="1" stop-color="#6228D7"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#ig)"/>
+                  <circle cx="12" cy="12" r="4.5" stroke="#fff" stroke-width="2"/>
+                  <circle cx="17.5" cy="6.5" r="1.25" fill="#fff"/>
+                </svg>
+              </div>
+              <a href="https://www.instagram.com/sportsrbr2/" target="_blank" rel="noopener" class="card-arrow" aria-label="Visitar Instagram">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H7M17 7v10" stroke="#3a3a40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <h3>RBR Sports — Instagram</h3>
+            <p>Feed visual estratégico com posts, Reels e Stories de conteúdo esportivo. Design consistente, identidade visual de marca e estratégia de engajamento para crescimento da comunidade.</p>
+            <div class="card-tags">
+              <span class="tag" style="background:#fdf2f8;color:#be185d;">Instagram</span>
+              <span class="tag" style="background:#f0f4ff;color:#0a6cff;">Reels</span>
+              <span class="tag" style="background:#f0fff4;color:#166534;">Branding</span>
+            </div>
+          </article>
+
+          <!-- Facebook -->
+          <article class="project-card reveal reveal-d4">
+            <div class="card-top">
+              <div class="card-icon" style="background:#eff6ff;">
+                <!-- Facebook icon -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <rect width="24" height="24" rx="6" fill="#1877F2"/>
+                  <path d="M15.5 8H13.5C13.224 8 13 8.224 13 8.5V10H15.5L15.094 12H13V19H11V12H9V10H11V8.5C11 7.119 12.119 6 13.5 6H15.5V8Z" fill="#fff"/>
+                </svg>
+              </div>
+              <a href="https://www.facebook.com/SportsRBR/" target="_blank" rel="noopener" class="card-arrow" aria-label="Visitar Facebook">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H7M17 7v10" stroke="#3a3a40" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <h3>RBR Sports — Facebook</h3>
+            <p>Página de conteúdo esportivo no Facebook com distribuição multiplataforma, gerenciamento de comunidade e campanhas de tráfego pago via Meta Ads para amplificação de alcance.</p>
+            <div class="card-tags">
+              <span class="tag" style="background:#eff6ff;color:#1d4ed8;">Facebook</span>
+              <span class="tag" style="background:#fff7ed;color:#9a3412;">Meta Ads</span>
+              <span class="tag" style="background:#f5f3ff;color:#6d28d9;">Comunidade</span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ─── EXPERIÊNCIA ───────────────────────────────────────── -->
+    <section id="experiencia" aria-labelledby="exp-title">
+      <div class="container">
+        <p class="section-label reveal">Trajetória</p>
+        <h2 id="exp-title" class="reveal reveal-d1">Experiência profissional</h2>
+
+        <div class="timeline">
+
+          <div class="timeline-item reveal">
+            <div class="timeline-period">Atual</div>
+            <div class="timeline-body">
+              <div class="timeline-role">Especialista em Inteligência Artificial</div>
+              <div class="timeline-company">Autônomo / Projetos Digitais</div>
+              <p class="timeline-desc">
+                Aplicação de IA generativa, automação de processos e análise de dados para otimização de fluxos de trabalho e criação de soluções personalizadas. Desenvolvimento de agentes conversacionais, pipelines de automação e integração de modelos de linguagem em operações digitais.
+              </p>
+              <div class="timeline-tags">
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#0a6cff"></span>IA Generativa</span>
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#22c55e"></span>Automação</span>
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#8b5cf6"></span>LLMs</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal reveal-d1">
+            <div class="timeline-period">Contínuo</div>
+            <div class="timeline-body">
+              <div class="timeline-role">Criador de Conteúdo Esportivo</div>
+              <div class="timeline-company">RBR Sports — YouTube, TikTok, Instagram, Facebook</div>
+              <p class="timeline-desc">
+                Produção e edição profissional de conteúdo esportivo em múltiplas plataformas. Direção criativa, motion graphics, trilha sonora, gestão de comunidade e estratégia de crescimento orgânico e pago, consolidando uma presença digital multiplataforma.
+              </p>
+              <div class="timeline-tags">
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#ef4444"></span>Premiere Pro</span>
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#f59e0b"></span>After Effects</span>
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#0a6cff"></span>Meta Ads</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal reveal-d2">
+            <div class="timeline-period">Experiência consolidada</div>
+            <div class="timeline-body">
+              <div class="timeline-role">Analista de Suporte &amp; Infraestrutura de TI</div>
+              <div class="timeline-company">Setor privado / Consultorias</div>
+              <p class="timeline-desc">
+                Gestão e manutenção de infraestrutura tecnológica: servidores, redes, cabeamento estruturado e suporte N1/N2/N3. Monitoramento de sistemas, análise de incidentes, implantação de soluções e manutenção da disponibilidade em ambientes críticos de negócio.
+              </p>
+              <div class="timeline-tags">
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#0a6cff"></span>Windows Server</span>
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#22c55e"></span>Redes TCP/IP</span>
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#f59e0b"></span>Help Desk</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-item reveal reveal-d3">
+            <div class="timeline-period">Background</div>
+            <div class="timeline-body">
+              <div class="timeline-role">Sargento</div>
+              <div class="timeline-company">Exército Brasileiro</div>
+              <p class="timeline-desc">
+                Liderança operacional, gestão de equipes sob pressão, planejamento estratégico e execução tática com alta responsabilidade. A formação militar consolidou valores de disciplina, resiliência, ética e visão sistêmica que permeiam toda a atuação profissional atual.
+              </p>
+              <div class="timeline-tags">
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#0a6cff"></span>Liderança</span>
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#ef4444"></span>Gestão Estratégica</span>
+                <span class="skill-badge" style="font-size:.75rem;padding:3px 11px;"><span class="dot" style="background:#22c55e"></span>Gestão de Equipes</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── CONTATO ───────────────────────────────────────────── -->
+    <section id="contato" aria-labelledby="contato-title">
+      <div class="container">
+        <p class="section-label reveal">Vamos conversar</p>
+        <h2 id="contato-title" class="reveal reveal-d1" style="color:#fff;">Entre em contato</h2>
+        <p class="section-desc reveal reveal-d2" style="color:rgba(240,240,244,.45);">Aberto a novos projetos, parcerias e oportunidades. Conecte-se pelas redes abaixo.</p>
+
+        <div class="contact-grid">
+          <div class="contact-links reveal reveal-d1">
+
+            <a href="https://www.linkedin.com/in/bertolinorenato/" target="_blank" rel="noopener" class="contact-link">
+              <div class="contact-link-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a0a0b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+              </div>
+              <div class="contact-link-text">
+                <span class="contact-link-label">LinkedIn</span>
+                <span class="contact-link-value">linkedin.com/in/bertolinorenato</span>
+              </div>
+            </a>
+
+            <a href="https://www.youtube.com/@RBRSports" target="_blank" rel="noopener" class="contact-link">
+              <div class="contact-link-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a0a0b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75,15.02 15.5,12 9.75,8.98 9.75,15.02"/></svg>
+              </div>
+              <div class="contact-link-text">
+                <span class="contact-link-label">YouTube</span>
+                <span class="contact-link-value">youtube.com/@RBRSports</span>
+              </div>
+            </a>
+
+            <a href="https://www.instagram.com/sportsrbr2/" target="_blank" rel="noopener" class="contact-link">
+              <div class="contact-link-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a0a0b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              </div>
+              <div class="contact-link-text">
+                <span class="contact-link-label">Instagram</span>
+                <span class="contact-link-value">instagram.com/sportsrbr2</span>
+              </div>
+            </a>
+
+            <a href="https://www.facebook.com/SportsRBR/" target="_blank" rel="noopener" class="contact-link">
+              <div class="contact-link-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a0a0b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              </div>
+              <div class="contact-link-text">
+                <span class="contact-link-label">Facebook</span>
+                <span class="contact-link-value">facebook.com/SportsRBR</span>
+              </div>
+            </a>
+
+            <a href="https://www.tiktok.com/@sportsrbr" target="_blank" rel="noopener" class="contact-link">
+              <div class="contact-link-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#a0a0b0"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.23a8.16 8.16 0 0 0 4.78 1.52V7.31a4.85 4.85 0 0 1-1.01-.62z"/></svg>
+              </div>
+              <div class="contact-link-text">
+                <span class="contact-link-label">TikTok</span>
+                <span class="contact-link-value">tiktok.com/@sportsrbr</span>
+              </div>
+            </a>
+
+          </div>
+
+          <div class="contact-message reveal reveal-d2">
+            <blockquote>
+              "Tecnologia, criatividade e <em>disciplina</em> — três pilares para construir algo que dure."
+            </blockquote>
+            <p>
+              Acredito que os melhores resultados nascem da intersecção entre precisão técnica e visão estratégica. Com background militar, expertise em TI e domínio de marketing digital, estou preparado para colaborar em projetos que demandem comprometimento total e entrega de excelência.
+            </p>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <p>© 2025 Renato Bertolino. Todos os direitos reservados.</p>
+          <div class="social-row">
+            <a href="https://www.linkedin.com/in/bertolinorenato/" target="_blank" rel="noopener" class="social-btn" aria-label="LinkedIn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a0a0b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@RBRSports" target="_blank" rel="noopener" class="social-btn" aria-label="YouTube">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a0a0b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/sportsrbr2/" target="_blank" rel="noopener" class="social-btn" aria-label="Instagram">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a0a0b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="https://www.tiktok.com/@sportsrbr" target="_blank" rel="noopener" class="social-btn" aria-label="TikTok">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#a0a0b0"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V9.23a8.16 8.16 0 0 0 4.78 1.52V7.31a4.85 4.85 0 0 1-1.01-.62z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ─── Navbar scroll effect ─────────────────────────────────
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    // ─── Mobile menu ──────────────────────────────────────────
+    const menuBtn = document.getElementById('menuBtn');
+    const drawer  = document.getElementById('drawer');
+    let isOpen = false;
+
+    menuBtn.addEventListener('click', () => {
+      isOpen = !isOpen;
+      drawer.classList.toggle('open', isOpen);
+      menuBtn.setAttribute('aria-expanded', isOpen);
+      const spans = menuBtn.querySelectorAll('span');
+      if (isOpen) {
+        spans[0].style.cssText = 'transform:translateY(7px) rotate(45deg)';
+        spans[1].style.cssText = 'opacity:0';
+        spans[2].style.cssText = 'transform:translateY(-7px) rotate(-45deg)';
+      } else {
+        spans.forEach(s => s.style.cssText = '');
+      }
+    });
+
+    document.querySelectorAll('.drawer-link').forEach(link => {
+      link.addEventListener('click', () => {
+        isOpen = false;
+        drawer.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', false);
+        menuBtn.querySelectorAll('span').forEach(s => s.style.cssText = '');
+      });
+    });
+
+    // ─── Reveal on scroll ────────────────────────────────────
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
